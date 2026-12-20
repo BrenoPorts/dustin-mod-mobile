@@ -359,6 +359,12 @@ static function load_shaders_data() {
         for (heavy in mobileHeavyShaders) Reflect.setField(FlxG.save.data, heavy, false);
         FlxG.save.flush();
     }
+    if (isMobile && FlxG.save.data.dustinMobileDownscroll == null) {
+        FlxG.save.data.dustinMobileDownscroll = true;
+        Options.downscroll = true;
+        Options.save();
+        FlxG.save.flush();
+    }
 }
 
 static final mobileHeavyShaders = ["bloom", "godrays", "fog", "particles", "glitch", "chromwarp"];
