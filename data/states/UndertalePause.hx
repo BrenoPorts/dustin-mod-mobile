@@ -246,14 +246,10 @@ function update(elapsed:Float) {
     if (change != 0) changeSelection(change, false);
 
 	if (isMobile) {
-		if (TouchUtil.tapped) {
-			for (i => item in utItems) {
-				if (TouchUtil.overlaps(item)) {
-					if (i == curSelected) accepted = true;
-					else changeSelection(i - curSelected, false);
-					break;
-				}
-			}
+		var index:Int = TouchUtil.tappedRow(utItems, camera, 12);
+		if (index >= 0) {
+			if (index == curSelected) accepted = true;
+			else changeSelection(index - curSelected, false);
 		}
 		if (accepted)
 			selectOption();
