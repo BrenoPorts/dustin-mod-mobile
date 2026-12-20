@@ -143,46 +143,14 @@ function stepHit(step:Int) {
             tape_noise.strength = 1;
             water.strength = 0.3;
 
-            for (strumLine in strumLines) {
-                for (sprite in strumLine.members) {
-                    if (sprite != null) {
-                        FlxTween.tween(sprite, {x: sprite.x + 250}, 1, {
-                            ease: FlxEase.quadOut,
-                        });
-                    }
-                }
-
-                for (note in strumLine.notes) {
-                    if (note != null) {
-                        FlxTween.tween(note, {x: note.x + 250}, 1, {
-                            ease: FlxEase.quadOut,
-                        });
-                    }
-                }
-            }
+            shiftStrums(250);
 
         case 1024:
             tape_noise.strength = 0;
             kinemorto.alpha = 0;
             water.strength = 0.5;
             light_player.alpha = 0.4;
-            for (strumLine in strumLines) {
-                for (sprite in strumLine.members) {
-                    if (sprite != null) {
-                        FlxTween.tween(sprite, {x: sprite.x - 250}, 1, {
-                            ease: FlxEase.quadOut,
-                        });
-                    }
-                }
-
-                for (note in strumLine.notes) {
-                    if (note != null) {
-                        FlxTween.tween(note, {x: note.x - 250}, 1, {
-                            ease: FlxEase.quadOut,
-                        });
-                    }
-                }
-            }
+            shiftStrums(-250);
 
         case 1033:
             door.alpha = 1;
@@ -261,23 +229,7 @@ function stepHit(step:Int) {
                 element.visible = true;
             }
 
-            for (strumLine in strumLines) {
-                for (sprite in strumLine.members) {
-                    if (sprite != null) {
-                        FlxTween.tween(sprite, {x: sprite.x + 250}, 1, {
-                            ease: FlxEase.quadOut,
-                        });
-                    }
-                }
-
-                for (note in strumLine.notes) {
-                    if (note != null) {
-                        FlxTween.tween(note, {x: note.x + 250}, 1, {
-                            ease: FlxEase.quadOut,
-                        });
-                    }
-                }
-            }
+            shiftStrums(250);
 
             createDadClone(dadPos, 0.75);
 
@@ -454,4 +406,14 @@ function createDadClone(offset:Float, sizeChar:Float) {
     dadClone.setPosition(dad.x, dad.y + offset);
 
     insert(members.indexOf(dad), dadClone);
+}
+
+function shiftStrums(amount:Float) {
+    if (isMobile && PlayState.instance.mobileArrows) return;
+    for (strumLine in strumLines) {
+        for (sprite in strumLine.members)
+            if (sprite != null) FlxTween.tween(sprite, {x: sprite.x + amount}, 1, {ease: FlxEase.quadOut});
+        for (note in strumLine.notes)
+            if (note != null) FlxTween.tween(note, {x: note.x + amount}, 1, {ease: FlxEase.quadOut});
+    }
 }

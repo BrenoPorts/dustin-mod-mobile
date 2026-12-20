@@ -110,7 +110,7 @@ function postCreate() {
         if (thing != null) thing.alpha = 0;
     }
 
-    layoutMobileStrums(false);
+    layoutMobileHud();
         
 
 }
@@ -167,7 +167,7 @@ function update(elapsed) {
     tottalTimer += elapsed;
     flames.time = tottalTimer;
     flames.zoom = 1 / (Lib.application.window.width/FlxG.width);
-    dustiniconP2.x = 10;
+    dustiniconP2.x = isMobileArrows() ? hpTxt.x - dustiniconP2.width - 10 : 10;
     dustiniconP1.x = camHUD.downscroll ? lifeTxt.x + lifeTxt.width + 10 : FlxG.width - dustiniconP1.width - 10;
     if (dad.curCharacter == "papyrus_genocides") {
         dustiniconP2.flipX = dustiniconP1.flipX = true;
@@ -219,19 +219,19 @@ function postUpdate(elapsed:Float) if (iconText != null) {
 function isMobileArrows():Bool
     return isMobile && PlayState.instance.mobileArrows;
 
-function layoutMobileStrums(leftSide:Bool) {
-    if (!isMobileArrows()) return;
-    var strums = strumLines.members[1].members;
-    var count:Int = strums.length;
-    if (count == 0) return;
-    var size:Float = strums[0].width;
-    var margin:Float = 8;
-    var areaLeft:Float = leftSide ? margin : FlxG.width / 2 + margin;
-    var areaRight:Float = leftSide ? FlxG.width / 2 - margin : FlxG.width - margin;
-    var stride:Float = count > 1 ? Math.max(size, (areaRight - areaLeft - size) / (count - 1)) : 0;
-    var start:Float = count > 1 ? areaLeft : (areaLeft + areaRight - size) / 2;
-    if (start + stride * (count - 1) + size > FlxG.width - margin) start = FlxG.width - margin - size - stride * (count - 1);
-    for (i => strum in strums) strum.x = start + stride * i;
+var mobileHudTextX:Float = 0;
+
+function layoutMobileHud() {
+    if (!isMobileArrows() || textBG == null) return;
+    mobileHudTextX = textBG.x;
+    var boxHeight:Float = textBG.extra["bHeight"] != null ? textBG.extra["bHeight"] : textBG.height;
+    var targetY:Float = textBG.y + boxHeight + 16;
+    var moveY:Float = targetY - Math.min(hpTxt.y, dustinHealthBar.y);
+    var moveX:Float = textBG.x + 70 - hpTxt.x;
+    for (thing in [dustinHealthBar, hpTxt, lifeTxt]) {
+        thing.y += moveY;
+        thing.x += moveX;
+    }
 }
 
 function onStrumCreation(event) if (camHUD.downscroll) event.strum.y -= 30;
@@ -242,14 +242,18 @@ function onEvent(_) if (_.event.name == "Change Character" && _.event.params[1] 
 
     textBG.x = FlxG.width - (iconText.width + FlxG.width * 2) * iconText.scale.x - 20;
     erText.x = textBG.x + 20;
-    if (isMobileArrows()) layoutMobileStrums(true);
-    else for (strum in strumLines.members[1].members) strum.x -= (FlxG.width / 1.9) - 10;
-
-    if (camHUD.downscroll) for (thing in [dustinHealthBar, hpTxt, lifeTxt]) thing.x += (FlxG.width / 2.1);
-    else {
-        dustinHealthBar.x = -440;
-        hpTxt.x = (FlxG.width / 7.80) - 10;
-        lifeTxt.x = (FlxG.width / 3.3) - 9;
+    if (isMobileArrows()) {
+        var moved:Float = textBG.x - mobileHudTextX;
+        mobileHudTextX = textBG.x;
+        for (thing in [dustinHealthBar, hpTxt, lifeTxt]) thing.x += moved;
+    } else {
+        for (strum in strumLines.members[1].members) strum.x -= (FlxG.width / 1.9) - 10;
+        if (camHUD.downscroll) for (thing in [dustinHealthBar, hpTxt, lifeTxt]) thing.x += (FlxG.width / 2.1);
+        else {
+            dustinHealthBar.x = -440;
+            hpTxt.x = (FlxG.width / 7.80) - 10;
+            lifeTxt.x = (FlxG.width / 3.3) - 9;
+        }
     }
 
     shake(0.7, 0.85);
