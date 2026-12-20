@@ -89,9 +89,9 @@ void main()
 		    col.a = brightness(effect);
     }
 
-    if (worldCoord.y <= applyY+FEATHER && worldCoord.y >= applyY) {
-        float dist = (applyY+FEATHER) - worldCoord.y;
-        float gradient = (dist / FEATHER);
+    if (worldCoord.y <= applyY+float(FEATHER) && worldCoord.y >= applyY) {
+        float dist = (applyY+float(FEATHER)) - worldCoord.y;
+        float gradient = (dist / float(FEATHER));
 
         vec3 fogEffect = mix(BG, FOG_COLOR, fogAmount * gradient);
         vec3 effect = fogEffect * vec3(gradient * fogAmount, gradient * fogAmount, gradient * fogAmount);

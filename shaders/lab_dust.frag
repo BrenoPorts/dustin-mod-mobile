@@ -142,7 +142,7 @@ void main()
 		if (i < STARTING_LAYERS) continue;
 		float fi = float(i);
 		vec2 q = uvCentered*(1.+fi*DEPTH);
-		q += vec2(q.y*((WIDTH*(pixely?1.5:1.0))*mod(fi*7.238917,1.)-(WIDTH*(pixely?1.5:1.0))*.5) + ((((SPEED) * ((LAYERS-i)*.2))*(time*.4)))*0.1, -(SPEED*time/(1.+fi*DEPTH*.03)));
+		q += vec2(q.y*((WIDTH*(pixely?1.5:1.0))*mod(fi*7.238917,1.)-(WIDTH*(pixely?1.5:1.0))*.5) + ((((SPEED) * (float(LAYERS-i)*.2))*(time*.4)))*0.1, -(SPEED*time/(1.+fi*DEPTH*.03)));
 		vec3 n = vec3(floor(q),31.189+fi);
 		vec3 m = floor(n)*.00001 + fract(n);
 		vec3 mp = (31415.9+m)/fract(p*m);
