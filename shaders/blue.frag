@@ -1,5 +1,10 @@
 // SHADER MODDED BY LUNAR (YOU CAN USE THIS FOR WHATEVER IDC!!!!!)
 #pragma header
+#ifdef GL_ES
+#define MAX_LAYERS 20
+#else
+#define MAX_LAYERS 40
+#endif
 
 uniform float time;
 uniform vec2 res;
@@ -118,14 +123,16 @@ void main()
     vec2 pixel = zoomedCenteredPixel + res.xy * 0.5 + cameraPosition.xy;
 
 	vec2 uvCentered = (2.0 * (pixel) / (res.y));
-    if (flipY) uvCentered.y *= -1;
+    if (flipY) uvCentered.y *= -1.0;
 	
 	float meltiness = abs(1.-((pixel.y-snowMeltRect.y)/snowMeltRect.w));
-	if (pixel.y >= snowMeltRect.y + snowMeltRect.w) meltiness = 0;
+	if (pixel.y >= snowMeltRect.y + snowMeltRect.w) meltiness = 0.0;
 
 	vec3 acc = vec3(0.0);
 	float dof = 5.*sin(time*.1);
-	for (int i=STARTING_LAYERS;i<LAYERS;i++) {
+	for (int i = 0; i < MAX_LAYERS; i++) {
+		if (i >= LAYERS) break;
+		if (i < STARTING_LAYERS) continue;
 		float fi = float(i);
 		vec2 q = uvCentered*(1.+fi*DEPTH);
 		q += vec2(0.0, SPEED*time/(1. + fi*DEPTH*.03));

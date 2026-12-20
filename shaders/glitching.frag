@@ -27,7 +27,9 @@ void main()
     float time = floor(iTime * SPEED * 60.0);    
     //randomly offset slices horizontally
     float maxOffset = AMT/2.0;
-    for (float i = 0.0; i < 10.0 * AMT; i += 1.0) {
+    for (int k = 0; k < 10; k++) {
+        float i = float(k);
+        if (i >= 10.0 * AMT) break;
         float sliceY = random2d(vec2(time , 2345.0 + float(i)));
         float sliceH = random2d(vec2(time , 9035.0 + float(i))) * 0.25;
         float hOffset = randomRange(vec2(time , 9625.0 + float(i)), -maxOffset, maxOffset);

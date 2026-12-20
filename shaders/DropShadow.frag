@@ -119,7 +119,11 @@ float antialias(vec2 fragCoord, float curThreshold, bool useMask) {
   // In GLSL 100, we need to use constant loop bounds
   // Well assume a reasonable maximum for AA_STAGES and use a fixed loop
   // The actual number of iterations will be controlled by a condition inside
-  const int MAX_AA = 8; // This should be large enough for most uses
+  #ifdef GL_ES
+  const int MAX_AA = 2;
+  #else
+  const int MAX_AA = 8;
+  #endif
 
   float AA_TOTAL_PASSES = AA_STAGES * AA_STAGES + 1.0;
   const float AA_JITTER = 0.5;

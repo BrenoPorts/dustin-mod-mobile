@@ -43,7 +43,7 @@ void main()
         vec3 topColor = vec3(166./255., 185./255., 189./255.)*1.3;    
         vec3 gradientCol = mix(bottomColor, topColor, gradient);
 
-        col += vec4(gradientCol*2, 1.0)*(gradient*.06) *col.a;
+        col += vec4(gradientCol*2.0, 1.0)*(gradient*.06) *col.a;
     }
 
     gl_FragColor = col;

@@ -528,7 +528,7 @@ function update(elapsed:Float) {
     }
 
     if(canLerp) {
-        if(FlxG.keys.justPressed.ANY) {
+        if(FlxG.keys.justPressed.ANY || controls.BACK) {
             if(controls.UP_P && (curWeek.sprite == null || curWeek.sprite != weekList["dusttale"].spr)) {
                 setCurWeek("dusttale");
                 zoomLevel = 1.02;

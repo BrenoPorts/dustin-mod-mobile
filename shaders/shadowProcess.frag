@@ -1,4 +1,9 @@
 #pragma header
+#ifdef GL_ES
+#define MAX_PASSES 8
+#else
+#define MAX_PASSES 32
+#endif
 
 const float PI = 3.141592653589793;
 
@@ -75,8 +80,9 @@ void main() {
 	if (boldSkewWidth) {
 		float num = floor((skewWidth / 8.0) + 0.5);
 		float yShit = cutY - mainUV.y;
-		for (int pass = 0; pass < num; pass++) {
-			float v = pass / num;
+		for (int pass = 0; pass < MAX_PASSES; pass++) {
+			if (float(pass) >= num) break;
+			float v = float(pass) / num;
 
 			uv = mainUV - vec2(0.5, 1.0);
 			uv.x *= 1.0 + widthStuff;

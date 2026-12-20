@@ -49,6 +49,10 @@ function new() {
     #end
 }
 
+function onUnlockAll() {
+    unlock_all();
+}
+
 function initializeFramerate(state) {
     //Disable antialiasing on the fps text
     var formatText:Array<String> = [

@@ -4,7 +4,11 @@ uniform float threshold;
 
 const vec2 center = vec2(0.5, 0.5);
 
+#ifdef GL_ES
+const int nsamples = 48;
+#else
 const int nsamples = 130;
+#endif
 
 vec4 preproccess_tex(vec2 uv) {
 
@@ -53,7 +57,7 @@ void main()
 {
     vec2 uv = openfl_TextureCoordv;
 
-    vec4 col = preproccess_tex(uv) + crepuscular_rays(uv, vec2(0.5+ cos(time+.32/2)*.04, 0.3 + sin(time/2)*.03));
+    vec4 col = preproccess_tex(uv) + crepuscular_rays(uv, vec2(0.5+ cos(time+.32/2.0)*.04, 0.3 + sin(time/2.0)*.03));
 
     gl_FragColor = col;
 }

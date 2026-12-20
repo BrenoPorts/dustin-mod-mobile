@@ -1,7 +1,15 @@
 #pragma header
 
 #define PI 3.1415926535897932384626433832795
-#define TWO_PI (PI*2)
+#define TWO_PI (PI*2.0)
+
+#ifdef GL_ES
+#define MAX_DIRECTIONS 8
+#define MAX_QUALITY 4
+#else
+#define MAX_DIRECTIONS 32
+#define MAX_QUALITY 16
+#endif
 
 uniform float brightness;
 uniform float directions;
@@ -20,12 +28,21 @@ void main(void) {
 
     float maxApply = 0.0;
 
-    for (float d = 0.0; d < TWO_PI; d += TWO_PI / directions) {
-        for (float i = 1.0 / quality; i <= 1.0; i += 1.0 / quality) {
+    float dirCount = min(max(directions, 1.0), float(MAX_DIRECTIONS));
+    float dirStep = TWO_PI / dirCount;
+    int qualityCount = quality < 1 ? 1 : (quality > MAX_QUALITY ? MAX_QUALITY : quality);
+    float qualityF = float(qualityCount);
+
+    for (int di = 0; di < MAX_DIRECTIONS; di++) {
+        float d = float(di) * dirStep;
+        if (d >= TWO_PI) break;
+        for (int qi = 1; qi <= MAX_QUALITY; qi++) {
+            if (qi > qualityCount) break;
+            float i = float(qi) / qualityF;
             float x_movement = (sin(d) * size * i) / openfl_TextureSize.y;
             float y_movement = (cos(d) * size * i) / openfl_TextureSize.x;
             bloom += flixel_texture2D(bitmap, uv + vec2(x_movement, y_movement));
-            bloom *= mix(1.0, 1.0 - (i / quality), step(0.0, x_movement) + step(0.0, y_movement));
+            bloom *= mix(1.0, 1.0 - (i / qualityF), step(0.0, x_movement) + step(0.0, y_movement));
 
             maxApply += 1.0; // Increment by 1 for each direction
         }

@@ -1,4 +1,9 @@
 #pragma header
+#ifdef GL_ES
+#define MAX_OCTAVES 6
+#else
+#define MAX_OCTAVES 16
+#endif
 
 uniform vec2 res;
 uniform float cameraZoom;
@@ -41,7 +46,8 @@ float noise(vec2 st) {
 float fractal_brownian_motion(vec2 coord) {
     float value = 0.0;
     float scale = 0.5;
-    for (int i = 0; i < OCTAVES; i++) {
+    for (int i = 0; i < MAX_OCTAVES; i++) {
+        if (i >= OCTAVES) break;
         value += noise(coord) * scale;
         coord *= 2.0;
         scale *= 0.5;
@@ -79,7 +85,7 @@ void main()
         vec3 effect = fogEffect * vec3(gradient * fogAmount, gradient * fogAmount, gradient * fogAmount);
         col.rgb += effect;
 
-        if (col.a == 0 && (effect.r > 0. || effect.g > 0. || effect.b > 0.))
+        if (col.a == 0.0 && (effect.r > 0. || effect.g > 0. || effect.b > 0.))
 		    col.a = brightness(effect);
     }
 
@@ -91,7 +97,7 @@ void main()
         vec3 effect = fogEffect * vec3(gradient * fogAmount, gradient * fogAmount, gradient * fogAmount);
         col.rgb += effect;
 
-        if (col.a == 0 && (effect.r > 0. || effect.g > 0. || effect.b > 0.))
+        if (col.a == 0.0 && (effect.r > 0. || effect.g > 0. || effect.b > 0.))
 		    col.a = brightness(effect);
     }
     

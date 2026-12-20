@@ -209,7 +209,7 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
     
     col = pow(col,vec3(0.4545));
 
-    fragColor = vec4(col, texture(iChannel0, fragCoord / iResolution.xy).a * .5);
+    fragColor = vec4(col, texture2D(iChannel0, fragCoord / iResolution.xy).a * .5);
 }
 
 void main() {

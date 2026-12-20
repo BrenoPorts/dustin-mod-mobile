@@ -7,7 +7,11 @@ uniform float bright;
 
 const vec2 center = vec2(0.5, 0.5);
 
+#ifdef GL_ES
+const int nsamples = 48;
+#else
 const int nsamples = 130;
+#endif
 
 vec4 preproccess_tex(vec2 uv) {
 
@@ -26,7 +30,7 @@ vec4 preproccess_tex(vec2 uv) {
 
 // Algorithm found in https://medium.com/community-play-3d/god-rays-whats-that-5a67f26aeac2
 vec4 crepuscular_rays(vec2 texCoords, vec2 pos) {
-    float decay = 0.905*(1.0 + ((1.0-bright)/20));
+    float decay = 0.905*(1.0 + ((1.0-bright)/20.0));
     float density = .54;
 
     float weight = (0.16 * bright) + sin(time)*.02; 
@@ -56,8 +60,8 @@ void main()
 {
     vec2 uv = openfl_TextureCoordv;
     
-    vec4 col = crepuscular_rays(uv, vec2(0.5+ cos(time+.32/2)*.04, 0.3 + sin(time/2)*.03));
-    col *= 1;
+    vec4 col = crepuscular_rays(uv, vec2(0.5+ cos(time+.32/2.0)*.04, 0.3 + sin(time/2.0)*.03));
+    col *= 1.0;
 
     gl_FragColor = col;
 }

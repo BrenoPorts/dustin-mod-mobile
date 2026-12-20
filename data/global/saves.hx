@@ -180,6 +180,58 @@ static function load_shop_data() {
     }
 }
 
+static function unlock_all() {
+    var unlockedScore = {score: 3, misses: 0, accuracy: 0, hits: [], date: ""};
+    var beatenScore = {score: 2, misses: 0, accuracy: 0, hits: [], date: ""};
+
+    for (week in StoryWeeklist.get().weeks) {
+        for (diff in week.difficulties)
+            FunkinSave.setWeekHighscore(week.id, diff, Reflect.copy(unlockedScore));
+        FunkinSave.setWeekHighscore(week.id, "hard", Reflect.copy(unlockedScore));
+        for (song in week.songs)
+            if (FunkinSave.getSongHighscore(song.name, "hard").score <= 1)
+                FunkinSave.setSongHighscore(song.name, "hard", null, Reflect.copy(beatenScore), []);
+    }
+
+    for (song in FreeplaySonglist.get().songs)
+        if (FunkinSave.getSongHighscore(song.name, "hard").score <= 1)
+            FunkinSave.setSongHighscore(song.name, "hard", null, Reflect.copy(beatenScore), []);
+
+    var jsonPath:String = Paths.json("gaster/shop/items");
+    if (Assets.exists(jsonPath)) {
+        try {
+            var raw = Json.parse(Assets.getText(jsonPath));
+            var purchasedCDs:Array<String> = FlxG.save.data.dustinPurchasedShopCDs ?? [];
+            var boughtStuff:Array<String> = FlxG.save.data.dustinBoughtStuff ?? [];
+            for (cd in raw.cds) {
+                if (!purchasedCDs.contains(cd.song)) purchasedCDs.push(cd.song);
+                if (!boughtStuff.contains(cd.song)) boughtStuff.push(cd.song);
+                if (FunkinSave.getSongHighscore(cd.song, "hard").score <= 1)
+                    FunkinSave.setSongHighscore(cd.song, "hard", null, Reflect.copy(beatenScore), []);
+            }
+            for (key in raw.keys) {
+                var weekName:String = switch (key.week) {
+                    case 'dustswap': 'mirror';
+                    case 'dustfell': 'wrath';
+                    case 'dustbelief': 'guilty';
+                    case 'dustshift': 'virus';
+                    default: key.week;
+                }
+                if (!boughtStuff.contains(weekName + ' key')) boughtStuff.push(weekName + ' key');
+                FunkinSave.setWeekHighscore(key.week + '-1', 'hard', Reflect.copy(unlockedScore));
+            }
+            FlxG.save.data.dustinPurchasedShopCDs = purchasedCDs;
+            FlxG.save.data.dustinBoughtStuff = boughtStuff;
+        } catch (e:Dynamic) {}
+    }
+
+    FlxG.save.data.EggOne = true;
+    FunkinSave.flush();
+    FlxG.save.flush();
+    load_shop_data();
+    FlxG.save.flush();
+}
+
 static function migrate_save() {
     if (!FlxG.save.data.dustinMigratedV3) {
         FlxG.save.data.dustinMigratedV3 = true;

@@ -1,4 +1,9 @@
 #pragma header
+#ifdef GL_ES
+#define MAX_FIRE_LAYERS 8
+#else
+#define MAX_FIRE_LAYERS 16
+#endif
 
 #define PI 3.1415927
 #define TWO_PI 6.283185
@@ -63,11 +68,11 @@ vec2 hash2_2(in vec2 p)
 }
 
 vec2 noise2_2(in vec2 FUCK) {
-    return vec2(noise1(FUCK.x), noise1(FUCK.y));
+    return vec2(0.0);
 }
 
 float noise1_2(in vec2 FUCK) {
-    return (noise1(FUCK.x) * noise1(FUCK.y)) / 2;
+    return 0.0;
 }
 
 float layeredNoise1_2(in vec2 uv, in float sizeMod, in float alphaMod, in int layers, in float animation)
@@ -75,9 +80,10 @@ float layeredNoise1_2(in vec2 uv, in float sizeMod, in float alphaMod, in int la
  	float noise = 0.3;
     float alpha = 1.0;
     float size = 1.0;
-    vec2 offset;
-    for (int i = 0; i < layers; i++)
+    vec2 offset = vec2(0.0);
+    for (int i = 0; i < MAX_FIRE_LAYERS; i++)
     {
+        if (i >= layers) break;
         offset += hash2_2(vec2(alpha, size)) * 10.0;
         
         //Adding noise with movement
@@ -161,15 +167,16 @@ vec3 fireParticles(in vec2 uv, in vec2 originalUV)
 //Layering particles to imitate 3D view
 vec3 layeredParticles(in vec2 uv, in float sizeMod, in float alphaMod, in int layers, in float smoke) 
 { 
-    vec3 particles = vec3(0);
+    vec3 particles = vec3(0.0);
     float size = 1.0;
     float alpha = 1.0;
     vec2 offset = vec2(0.0);
     vec2 noiseOffset;
     vec2 bokehUV;
     
-    for (int i = 0; i < layers; i++)
+    for (int i = 0; i < MAX_FIRE_LAYERS; i++)
     {
+        if (i >= layers) break;
         //Particle noise movement
         noiseOffset = (noise2_2(uv * size * 2.0 + 0.5) - 0.5) * 0.15;
         
