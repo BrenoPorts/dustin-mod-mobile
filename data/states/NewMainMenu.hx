@@ -235,7 +235,7 @@ var colorTimer:Float = 0;
 function update(elapsed:Float):Void {
     var clickedEgg:Bool = false;
 
-    if (!blockInput && menuEgg != null && menuEgg.alpha > 0 && FlxG.mouse.justPressed && FlxG.mouse.overlaps(menuEgg)) {
+    if (!blockInput && menuEgg != null && menuEgg.alpha > 0 && (isMobile ? (TouchUtil.tapped && TouchUtil.overlaps(menuEgg)) : (FlxG.mouse.justPressed && FlxG.mouse.overlaps(menuEgg)))) {
         clickedEgg = true;
         if (eggClickSounds.length > 0) {
             var soundName:String = eggClickSounds[FlxG.random.int(0, eggClickSounds.length - 1)];
@@ -269,7 +269,7 @@ function update(elapsed:Float):Void {
         }
     }
 
-    if (!clickedEgg && (firstIntro ? !intro : true) && (controls.ACCEPT || FlxG.mouse.justPressed) && canSelect) select();
+    if (!clickedEgg && (firstIntro ? !intro : true) && (controls.ACCEPT || (isMobile ? tappedMenuOption() : FlxG.mouse.justPressed)) && canSelect) select();
 
     if (Options.devMode && FlxG.keys.justPressed.SEVEN) {
         persistentUpdate = false;
@@ -431,7 +431,27 @@ var windowFocus:Bool = true;
 function onFocus() if (FlxG.autoPause) windowFocus = true;
 function onFocusLost() if (FlxG.autoPause) windowFocus = false;
 
+function tappedMenuOption():Bool {
+    if (blockInput || !TouchUtil.tapped) return false;
+    for (a in options) {
+        if (a.alpha > 0 && TouchUtil.overlaps(a)) {
+            changeSelection(null, a.ID, true);
+            return true;
+        }
+    }
+    if (hasInternet) {
+        for (b in socialOptions) {
+            if (b.alpha > 0 && TouchUtil.overlaps(b)) {
+                changeSelection(b.ID, null, true);
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 function onMouseMoved(?x:Float = 0, ?y:Float = 0) {
+    if (isMobile) return;
     if(windowFocus && blockInput && !canSelect)
         return;
     for (a in options) {

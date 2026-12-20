@@ -561,7 +561,8 @@ function update(elapsed:Float) {
             }
         }
 
-        if(curWeek.sprite != null && (FlxG.mouse.justPressed || controls.ACCEPT))
+        var touchSelect:Bool = isMobile && handleStoryTouch();
+        if(curWeek.sprite != null && (touchSelect || (!isMobile && FlxG.mouse.justPressed) || controls.ACCEPT))
             select();
         else if(controls.ACCEPT && curWeek.sprite == null) {
             setCurWeek("dusttale");
@@ -595,7 +596,29 @@ var windowFocus:Bool = true;
 function onFocus() if (FlxG.autoPause) windowFocus = true;
 function onFocusLost() if (FlxG.autoPause) windowFocus = false;
 
+function handleStoryTouch():Bool {
+    if (hasUnlockedWeeks && curWeek.sprite != null && getWeekName(curWeek.week) != "dusttale" && (TouchUtil.swipeLeft || TouchUtil.swipeRight)) {
+        curSelectX = FlxMath.wrap(curSelectX + (TouchUtil.swipeLeft ? 1 : -1), 0, weekArray.length - 1);
+        setCurWeek(getWeekName(weekArray[curSelectX].week));
+        return false;
+    }
+    if (!TouchUtil.tapped) return false;
+    for (key in weekList.keys()) {
+        var spr = weekList[key].spr;
+        if (spr != null && spr.ID == 1 && TouchUtil.overlaps(spr)) {
+            if (curWeek.sprite == spr) return true;
+            setCurWeek(key);
+            zoomLevel = key == "dusttale" ? 1.02 : 1;
+            for (i => week in weekArray)
+                if (getWeekName(week.week) == key) curSelectX = i;
+            return false;
+        }
+    }
+    return false;
+}
+
 function onMouseMoved(?x:Float = 0, ?y:Float = 0) {
+    if (isMobile) return;
     if(windowFocus && !(canLerp || !weekSelected))
         return;
     zoomLevel = 1 + (Math.abs(Math.max(Math.min(425, FlxG.mouse.y), 385) - 425) * 0.0005); // you like my math? - higg

@@ -96,9 +96,24 @@ function update(elapsed:Float):Void {
 
     var change = (FlxG.keys.justPressed.UP ? -1 : 0)
                + (FlxG.keys.justPressed.DOWN ? 1 : 0)
-               - FlxG.mouse.wheel;
+               - FlxG.mouse.wheel
+               + (isMobile ? TouchUtil.verticalScroll : 0);
     if (change != 0)
         changeSelection(change, false);
+
+    if (isMobile) {
+        if (TouchUtil.tapped && !TouchUtil.scrolling) {
+            for (a in optionTexts) {
+                if (TouchUtil.overlaps(a)) {
+                    if (a.ID == curSelected) selectOption();
+                    else changeSelection(a.ID, true);
+                    break;
+                }
+            }
+        }
+        if (FlxG.keys.justPressed.ENTER) selectOption();
+        return;
+    }
 
     if (FlxG.mouse.justMoved) {
         for (a in optionTexts) {

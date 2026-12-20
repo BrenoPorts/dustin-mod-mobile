@@ -133,13 +133,14 @@ function create(_) {
 
 	add(grpMenuShit = new FlxGroup());
 
-	var fakeItems = [
-		"RESUME",
-		"RESTART",
-		"CONTROLS",
-		"OPTIONS",
-		"EXIT"
+	var fakeNames:Map<String, String> = [
+		"Resume" => "RESUME",
+		"Restart Song" => "RESTART",
+		"Change Controls" => "CONTROLS",
+		"Change Options" => "OPTIONS",
+		"Exit to menu" => "EXIT"
 	];
+	var fakeItems = [for (item in menuItems) fakeNames.exists(item) ? fakeNames.get(item) : null];
 
 	for (i=>item in menuItems) {
 		var itemTxt = textCrispy(new FlxText(top.x + __offsets[0], top.y + Math.floor(top.extra["bHeight"] * 0.09) + (Math.floor(top.extra["bHeight"] * 0.851) / menuItems.length) * i, 0, fakeItems[i] != null ? fakeItems[i] : item.toUpperCase()));
@@ -244,7 +245,19 @@ function update(elapsed:Float) {
 	var change = (upP ? -1 : 0) + (downP ? 1 : 0) - FlxG.mouse.wheel;
     if (change != 0) changeSelection(change, false);
 
-	if (accepted || (mouseFocus && FlxG.mouse.justPressed))
+	if (isMobile) {
+		if (TouchUtil.tapped) {
+			for (i => item in utItems) {
+				if (TouchUtil.overlaps(item)) {
+					if (i == curSelected) accepted = true;
+					else changeSelection(i - curSelected, false);
+					break;
+				}
+			}
+		}
+		if (accepted)
+			selectOption();
+	} else if (accepted || (mouseFocus && FlxG.mouse.justPressed))
 		selectOption();
 
 	if(!mouseFocus)

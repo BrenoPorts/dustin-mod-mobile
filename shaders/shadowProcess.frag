@@ -1,6 +1,6 @@
 #pragma header
 #ifdef GL_ES
-#define MAX_PASSES 8
+#define MAX_PASSES 6
 #else
 #define MAX_PASSES 32
 #endif

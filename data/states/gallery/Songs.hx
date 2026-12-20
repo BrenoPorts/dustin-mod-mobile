@@ -177,7 +177,14 @@ function update(elapsed:Float):Void {
         animateArrow(rightArrow);
     }
 
-    if (FlxG.keys.justPressed.ENTER) {
+    var touchInfo:Bool = isMobile && TouchUtil.tapped && !TouchUtil.overlaps(leftArrow) && !TouchUtil.overlaps(rightArrow);
+    if (isMobile && !infoVisible && (TouchUtil.swipeLeft || TouchUtil.swipeRight)) {
+        var dir = TouchUtil.swipeLeft ? 1 : -1;
+        animateArrow(dir > 0 ? rightArrow : leftArrow);
+        changeSelection(dir);
+    }
+
+    if (FlxG.keys.justPressed.ENTER || touchInfo) {
         cooldownTimer = 0.5;
         if (!infoVisible) _showInfo();
         else _hideInfo();

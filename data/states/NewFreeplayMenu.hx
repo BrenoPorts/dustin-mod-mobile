@@ -625,7 +625,7 @@ function update(elapsed:Float) {
     iTime += elapsed;
     glitch.iTime = iTime;
 
-    if (waitingVariantResponse && FlxG.keys.justPressed.ANY) {
+    if (waitingVariantResponse && (FlxG.keys.justPressed.ANY || (isMobile && TouchUtil.tapped))) {
         waitingVariantResponse = false;
         FlxG.sound.play(Paths.sound("menu/confirm"));
         FlxTween.cancelTweensOf(varientQNA);
@@ -634,10 +634,16 @@ function update(elapsed:Float) {
     }
 
     if(!waitingVariantResponse && allowInput && !controls.RESET_HOLD) {
-        var change = ((controls.UP_P ? -1 : 0) + (controls.DOWN_P ? 1 : 0) - FlxG.mouse.wheel);
+        var change = ((controls.UP_P ? -1 : 0) + (controls.DOWN_P ? 1 : 0) - FlxG.mouse.wheel + (isMobile ? TouchUtil.verticalScroll : 0));
         if (change != 0) changeSelection(change);
 
         var change = ((controls.LEFT_P ? -1 : 0) + (controls.RIGHT_P ? 1 : 0));
+        if (isMobile) {
+            if (TouchUtil.swipeLeft) change += 1;
+            if (TouchUtil.swipeRight) change -= 1;
+            if (TouchUtil.tapped && variantText != null && TouchUtil.overlaps(variantText))
+                change += TouchUtil.tappedLeftHalf(variantText) ? -1 : 1;
+        }
         if (change != 0) changeVariantSelection(change);
     }
 
@@ -747,7 +753,7 @@ function update(elapsed:Float) {
         }, true);
     }
 
-    if (!waitingVariantResponse && allowInput && !controls.RESET_HOLD && (controls.ACCEPT || FlxG.mouse.justPressed)) {
+    if (!waitingVariantResponse && allowInput && !controls.RESET_HOLD && (controls.ACCEPT || (isMobile ? tappedSongBox() : FlxG.mouse.justPressed))) {
         allowInput = false;
         selectSong();
     }
@@ -993,6 +999,19 @@ function startLoremSelectionGlitch() {
         glitch.AMT = FlxG.random.float(0.01, 0.12);
         glitch.SPEED = FlxG.random.float(1, 8);
     }, 75);
+}
+
+function tappedSongBox():Bool {
+    if (!TouchUtil.tapped || TouchUtil.scrolling) return false;
+    if (variantText != null && TouchUtil.overlaps(variantText)) return false;
+    for (i => box in boxes) {
+        if (TouchUtil.overlaps(box.outline)) {
+            if (i == curSelected) return true;
+            changeSelection(i, true);
+            return false;
+        }
+    }
+    return false;
 }
 
 function selectSong() {

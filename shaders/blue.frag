@@ -1,7 +1,7 @@
 // SHADER MODDED BY LUNAR (YOU CAN USE THIS FOR WHATEVER IDC!!!!!)
 #pragma header
 #ifdef GL_ES
-#define MAX_LAYERS 20
+#define MAX_LAYERS 10
 #else
 #define MAX_LAYERS 40
 #endif

@@ -4,8 +4,8 @@
 #define TWO_PI (PI*2.0)
 
 #ifdef GL_ES
-#define MAX_DIRECTIONS 8
-#define MAX_QUALITY 4
+#define MAX_DIRECTIONS 6
+#define MAX_QUALITY 3
 #else
 #define MAX_DIRECTIONS 32
 #define MAX_QUALITY 16

@@ -1,6 +1,6 @@
 #pragma header
 #ifdef GL_ES
-#define MAX_OCTAVES 6
+#define MAX_OCTAVES 4
 #else
 #define MAX_OCTAVES 16
 #endif

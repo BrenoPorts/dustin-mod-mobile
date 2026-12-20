@@ -60,16 +60,28 @@ function create() {
 function update(elapsed:Float) {
     if (frame1)
         return frame1 = false;
+    var touchAccept:Bool = false;
+    if (isMobile && TouchUtil.tapped) {
+        for (choice in choices) {
+            if (TouchUtil.overlaps(choice)) {
+                selected = choice.ID;
+                for (c in choices)
+                    c.color = (c.ID == selected) ? FlxColor.WHITE : FlxColor.GRAY;
+                touchAccept = true;
+                break;
+            }
+        }
+    }
     if (controls.BACK) {
         persistentUpdate = true;
         close();
-    } else if (controls.LEFT_P || controls.RIGHT_P) {
+    } else if (!touchAccept && (controls.LEFT_P || controls.RIGHT_P)) {
         FlxG.sound.play(Paths.sound("menu/scroll"), 0.5);
         selected = FlxMath.wrap(selected + 1, 0, 1);
         for (choice in choices)
             choice.color = (choice.ID == selected) ? FlxColor.WHITE : FlxColor.GRAY;
 
-    } else if (controls.ACCEPT) {
+    } else if (controls.ACCEPT || touchAccept) {
         FlxG.sound.play(Paths.sound("menu/confirm"));
         if (selected == 0) {
             persistentUpdate = true;

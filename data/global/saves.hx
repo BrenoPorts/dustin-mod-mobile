@@ -354,7 +354,14 @@ static function load_shaders_data() {
             Reflect.setField(FlxG.save.data, penis, true);
     if (FlxG.save.data.strumOverlay == null)
         FlxG.save.data.strumOverlay = 0;
+    if (isMobile && FlxG.save.data.dustinMobileShaders == null) {
+        FlxG.save.data.dustinMobileShaders = true;
+        for (heavy in mobileHeavyShaders) Reflect.setField(FlxG.save.data, heavy, false);
+        FlxG.save.flush();
+    }
 }
+
+static final mobileHeavyShaders = ["bloom", "godrays", "fog", "particles", "glitch", "chromwarp"];
 
 static function set_shaders_high() {
     Options.gameplayShaders = true;

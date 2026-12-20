@@ -216,7 +216,7 @@ function update(elapsed:Float) {
     }
 
     if (!dialogueStarted) {
-        if (FlxG.keys.justPressed.ANY) {
+        if (FlxG.keys.justPressed.ANY || (isMobile && TouchUtil.tapped)) {
             dialogueStarted = true;
             dialogueBox.visible = true;
             dialoguePrefix.visible = true;

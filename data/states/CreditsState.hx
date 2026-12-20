@@ -238,14 +238,23 @@ function create() {
     }
 }
 
+function touchOverlapsAny(list:Array<Dynamic>):Bool {
+    for (t in list) if (TouchUtil.overlaps(t)) return true;
+    return false;
+}
+
 function update(elapsed:Float) {
     updateFunkinTypeText(elapsed, lineTextObj);
 
-    if (FlxG.keys.justPressed.SPACE && lineTextObj.isTyping) {
+    var touchTap:Bool = isMobile && TouchUtil.tapped;
+    var touchOnUI:Bool = touchTap && ((door != null && !infoVisible && TouchUtil.overlaps(door)) || (infoVisible && imageDisplay.alpha > 0 && (TouchUtil.overlaps(leftArrow) || TouchUtil.overlaps(rightArrow))) || (spBox.visible && touchOverlapsAny(liList)));
+    var touchSkip:Bool = touchTap && lineTextObj.isTyping && !touchOnUI;
+
+    if ((FlxG.keys.justPressed.SPACE || touchSkip) && lineTextObj.isTyping) {
         lineTextObj.skip(lineTextObj);
     }
 
-    if (FlxG.keys.justPressed.ENTER && !isAnimating) {
+    if ((FlxG.keys.justPressed.ENTER || (touchTap && !touchSkip && !touchOnUI)) && !isAnimating) {
     if (!infoVisible && !spBox.visible) {
         showContent("credits");
         updateLine();
@@ -279,8 +288,8 @@ function update(elapsed:Float) {
             text.color = FlxColor.interpolate(text.color, finalColor, 0.3);
             finalScale = lerp(text.scale.x, finalScale, 0.3);
             text.scale.set(finalScale, finalScale);
-        } else if (imageDisplay.alpha > 0 && (FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.RIGHT)) {
-            var dir = FlxG.keys.justPressed.LEFT ? -1 : 1;
+        } else if (imageDisplay.alpha > 0 && (FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.RIGHT || (isMobile && (TouchUtil.swipeLeft || TouchUtil.swipeRight || (touchTap && (TouchUtil.overlaps(leftArrow) || TouchUtil.overlaps(rightArrow))))))) {
+            var dir = (FlxG.keys.justPressed.LEFT || (isMobile && (TouchUtil.swipeRight || (touchTap && TouchUtil.overlaps(leftArrow))))) ? -1 : 1;
             if (!isTransitioning) {
                 devTransition(dir);
                 animateArrow(dir > 0 ? rightArrow : leftArrow);

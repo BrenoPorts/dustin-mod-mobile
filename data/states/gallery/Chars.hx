@@ -191,14 +191,17 @@ function update(elapsed:Float):Void {
     if (changeCooldown > 0) changeCooldown -= elapsed;
 
     var changeCat = (FlxG.keys.justPressed.UP ? -1 : 0)
-                  + (FlxG.keys.justPressed.DOWN ? 1 : 0);
+                  + (FlxG.keys.justPressed.DOWN ? 1 : 0)
+                  + (isMobile ? ((TouchUtil.swipeUp ? 1 : 0) - (TouchUtil.swipeDown ? 1 : 0)) : 0);
     if (changeCat != 0) changeSelection(changeCat, false);
 
-    if (FlxG.keys.justPressed.LEFT) {
+    var touchLeft:Bool = isMobile && (TouchUtil.swipeRight || (TouchUtil.tapped && TouchUtil.overlaps(leftArrow)));
+    var touchRight:Bool = isMobile && (TouchUtil.swipeLeft || (TouchUtil.tapped && TouchUtil.overlaps(rightArrow)));
+    if (FlxG.keys.justPressed.LEFT || touchLeft) {
         changeCharacter(-1);
         animateArrow(leftArrow);
     }
-    if (FlxG.keys.justPressed.RIGHT) {
+    if (FlxG.keys.justPressed.RIGHT || touchRight) {
         changeCharacter(1);
         animateArrow(rightArrow);
     }

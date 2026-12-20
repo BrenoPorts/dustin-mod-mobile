@@ -215,6 +215,8 @@ function update(elapsed:Float) {
     if (FlxG.mouse.wheel != 0) {
         cameraY -= FlxG.mouse.wheel * 20;
     }
+    if (isMobile && TouchUtil.dragging)
+        cameraY -= TouchUtil.deltaY;
     cameraY = Math.min(Math.max(0, cameraY), maxCameraY);
     FlxG.camera.scroll.set(0, lerp(FlxG.camera.scroll.y , cameraY, Math.abs(FlxG.mouse.wheel) > 1 ? (Math.abs(FlxG.mouse.wheel) > 1.5 ? 0.95 : 0.85) : 0.25));
 
@@ -246,7 +248,7 @@ function update(elapsed:Float) {
 
             if (spr.overlapsPoint(mouse, true, FlxG.camera)) {
                 targetScale = base * ((spr.frameWidth * base + 20) / (spr.frameWidth * base));
-                if (FlxG.mouse.justPressed) {
+                if (isMobile ? (TouchUtil.tapped && !TouchUtil.scrolling) : FlxG.mouse.justPressed) {
                     showPreview(i);
                 }
             }

@@ -112,6 +112,20 @@ function create() {
 
 function update(elapsed:Float) {
     var selectChange:Int = (controls.LEFT_P ? -1 : 0) + (controls.RIGHT_P ? 1 : 0) - FlxG.mouse.wheel;
+    var touchConfirm:Bool = false;
+    if (isMobile) {
+        if (TouchUtil.swipeLeft) selectChange += 1;
+        if (TouchUtil.swipeRight) selectChange -= 1;
+        if (TouchUtil.tapped && !TouchUtil.scrolling) {
+            for (i => entry in songCards) {
+                if (TouchUtil.overlaps(entry.card)) {
+                    if (i == curSelected) touchConfirm = true;
+                    else selectChange += i - curSelected;
+                    break;
+                }
+            }
+        }
+    }
     if (selectChange != 0) updateSelection(selectChange);
 
     var curCard = songCards[curSelected].card;
@@ -121,7 +135,7 @@ function update(elapsed:Float) {
         FlxG.switchState(new ModState("NewStoryMenu"));
     }
 
-    if ((controls.ACCEPT || FlxG.mouse.justPressed) && curCard.ID == 0) {
+    if ((controls.ACCEPT || (isMobile ? touchConfirm : FlxG.mouse.justPressed)) && curCard.ID == 0) {
         selectWeek();
     }
 }

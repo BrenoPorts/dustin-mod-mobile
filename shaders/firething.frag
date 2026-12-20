@@ -1,6 +1,6 @@
 #pragma header
 #ifdef GL_ES
-#define MAX_FIRE_LAYERS 8
+#define MAX_FIRE_LAYERS 6
 #else
 #define MAX_FIRE_LAYERS 16
 #endif
