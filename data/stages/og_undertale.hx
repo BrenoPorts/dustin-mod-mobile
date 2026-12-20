@@ -109,6 +109,8 @@ function postCreate() {
     for (thing in [textBG, erText, iconText, hpTxt, lifeTxt, dustinHealthBar, dustiniconP1, dustiniconP2]) {
         if (thing != null) thing.alpha = 0;
     }
+
+    layoutMobileStrums(false);
         
 
 }
@@ -214,6 +216,24 @@ function postUpdate(elapsed:Float) if (iconText != null) {
     vignette?.angle = camGame.angle;
 }
 
+function isMobileArrows():Bool
+    return isMobile && PlayState.instance.mobileArrows;
+
+function layoutMobileStrums(leftSide:Bool) {
+    if (!isMobileArrows()) return;
+    var strums = strumLines.members[1].members;
+    var count:Int = strums.length;
+    if (count == 0) return;
+    var size:Float = strums[0].width;
+    var margin:Float = 8;
+    var areaLeft:Float = leftSide ? margin : FlxG.width / 2 + margin;
+    var areaRight:Float = leftSide ? FlxG.width / 2 - margin : FlxG.width - margin;
+    var stride:Float = count > 1 ? Math.max(size, (areaRight - areaLeft - size) / (count - 1)) : 0;
+    var start:Float = count > 1 ? areaLeft : (areaLeft + areaRight - size) / 2;
+    if (start + stride * (count - 1) + size > FlxG.width - margin) start = FlxG.width - margin - size - stride * (count - 1);
+    for (i => strum in strums) strum.x = start + stride * i;
+}
+
 function onStrumCreation(event) if (camHUD.downscroll) event.strum.y -= 30;
 
 var _oldBf:Character = null;
@@ -222,7 +242,8 @@ function onEvent(_) if (_.event.name == "Change Character" && _.event.params[1] 
 
     textBG.x = FlxG.width - (iconText.width + FlxG.width * 2) * iconText.scale.x - 20;
     erText.x = textBG.x + 20;
-    for (strum in strumLines.members[1].members) strum.x -= (FlxG.width / 1.9) - 10;
+    if (isMobileArrows()) layoutMobileStrums(true);
+    else for (strum in strumLines.members[1].members) strum.x -= (FlxG.width / 1.9) - 10;
 
     if (camHUD.downscroll) for (thing in [dustinHealthBar, hpTxt, lifeTxt]) thing.x += (FlxG.width / 2.1);
     else {
