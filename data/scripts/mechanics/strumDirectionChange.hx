@@ -49,7 +49,21 @@ public var strumDraw:FlxSprite->Void = (spr) -> {
     }
 };
 
+function mobileFixedStrums():Bool
+    return isMobile && PlayState.instance != null && PlayState.instance.mobileArrows;
+
+function mobileDirectionChange():Bool {
+    if (!mobileFixedStrums()) return false;
+    pluOUT();
+    flashCamera(camHUD);
+    FlxG.sound.play(Paths.sound('undertale/snd_spearrise'), .5);
+    FlxG.sound.play(Paths.sound('undertale/snd_noise'), 0.45);
+    shakeNotes();
+    return true;
+}
+
 function postCreate() {
+    if (mobileFixedStrums()) hudY = 50;
     for(strumline in directionStrums) {
         for(s in strumline.members)
             s.onDraw = strumDraw;
@@ -189,6 +203,7 @@ public var downscrollOffsetLerp:Float = 0;
 public var forcedScrollOffset:Float = 0;
 public function goDownScroll() {
     if (!FlxG.save.data.mechanics || (PlayState.chartingMode && Charter.startHere && FlxG.sound.music.time < Charter.startTime)) return;
+    if (mobileDirectionChange()) return;
     pluOUT();
 
     for(fun in onDirectionChange) fun(true);
@@ -238,6 +253,7 @@ function pluOUT() {
 
 public function goUpScroll() {
     if (!FlxG.save.data.mechanics || (PlayState.chartingMode && Charter.startHere && FlxG.sound.music.time < Charter.startTime)) return;
+    if (mobileDirectionChange()) return;
     pluOUT();
 
     for(fun in onDirectionChange) fun(false);
