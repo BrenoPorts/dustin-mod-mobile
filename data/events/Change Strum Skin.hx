@@ -32,6 +32,12 @@ function postCreate() {
 }
 
 var strumAnimPrefix = ["left", "down", "up", "right"];
+
+function isMobileArrows():Bool
+    return isMobile && PlayState.instance.mobileArrows;
+
+function mobileScaleOf(strumLine):Float
+    return isMobileArrows() && !strumLine.cpu ? strumLine.strumScale : 1;
 function onEvent(eventEvent) {
     if (eventEvent.event.name == "Change Strum Skin") {
         var skin:String = eventEvent.event.params[0];
@@ -84,7 +90,8 @@ function onEvent(eventEvent) {
                     note.antialiasing = Options.antialiasing;
                 }
 
-                note.scale.set(isPixel ? daPixelZoom : finalNotesScale, isPixel ? daPixelZoom : finalNotesScale);
+                var noteScale:Float = (isPixel ? daPixelZoom : finalNotesScale) * mobileScaleOf(strumLine);
+                note.scale.set(noteScale, noteScale);
 
                 note.animation.play(oldAnimName, true);
                 note.animation?.curAnim?.curFrame = oldAnimFrame;
@@ -123,12 +130,14 @@ function onEvent(eventEvent) {
                     strum.antialiasing = Options.antialiasing;
                 }
 
-                strum.scale.set(isPixel ? daPixelZoom : finalNotesScale,isPixel ? daPixelZoom : finalNotesScale);
+                var strumScale:Float = (isPixel ? daPixelZoom : finalNotesScale) * mobileScaleOf(strumLine);
+                strum.scale.set(strumScale, strumScale);
                 strum.updateHitbox();
 
                 strum.playAnim(oldAnimName, true);
                 strum.animation?.curAnim?.curFrame = oldAnimFrame;
             }
         }
+        if (isMobileArrows()) PlayState.instance.applyMobileArrowsLayout();
     }
 }

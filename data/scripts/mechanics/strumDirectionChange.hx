@@ -101,7 +101,7 @@ function update(elapsed:Float) {
 
     if(!ignoreHUDScroll) {
         hudX = lerp(hudX, desiredHudX, FlxEase.sineInOut(.2));
-        moveHUD(hudX, hudY + hudOffY);
+        moveHUD(hudX, (mobileFixedStrums() ? 50 : hudY) + hudOffY);
     }
     
     if (directionalPluey != -1 && changeNoteColors) {
