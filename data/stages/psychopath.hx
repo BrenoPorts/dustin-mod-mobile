@@ -30,7 +30,7 @@ function create() {
     tape_noise.time = 0; tape_noise.strength = 0;
     
 
-    backCam = new FlxCamera(0, 0, 1280, 720);
+    backCam = new FlxCamera(0, 0, FlxG.width, FlxG.height);
     backCam.bgColor = 0x00000000;
 
     redShader = new CustomShader("rederShader");

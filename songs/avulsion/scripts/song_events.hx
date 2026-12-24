@@ -37,7 +37,7 @@ function postCreate() {
     if (Options.gameplayShaders && FlxG.save.data.static) FlxG.camera.addShader(static2);
 
     redOverlayHUD = new FunkinSprite();
-    redOverlayHUD.makeSolid(1280, 720, 0xFFFF0000);
+    redOverlayHUD.makeSolid(FlxG.width, FlxG.height, 0xFFFF0000);
     redOverlayHUD.scrollFactor.set(0, 0);
     redOverlayHUD.zoomFactor = 0;
     redOverlayHUD.alpha = 0;

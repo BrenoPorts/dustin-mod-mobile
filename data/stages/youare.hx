@@ -35,7 +35,7 @@ var dadPos:Float = 670;
 
 
 function create() {
-    bgCam = new FlxCamera(0, 0, 1280, 720);
+    bgCam = new FlxCamera(0, 0, FlxG.width, FlxG.height);
     bgCam.bgColor = 0x00000000;
     camGame.bgColor = 0x00FFFFFF;
 

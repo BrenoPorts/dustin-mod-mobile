@@ -21,7 +21,7 @@ var baseBFY:Float;
 var distorsion_ammount:Float = 0.7;
 
 function create() {
-    tvScreen = new FlxCamera(0, 0, 1280, 720);
+    tvScreen = new FlxCamera(0, 0, FlxG.width, FlxG.height);
 
     FlxG.cameras.remove(camGame, false);
     FlxG.cameras.remove(camHUD, false);

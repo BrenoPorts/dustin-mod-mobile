@@ -1685,6 +1685,7 @@ function postCreate()
     {
         borders.cameras = [camBorders];
         borders.scrollFactor.set(0, 0);
+        if (isMobile) borders.scale.y = Math.max(borders.scale.y, FlxG.height / borders.frameHeight);
         borders.screenCenter();
 
         box.cameras = [camBorders];

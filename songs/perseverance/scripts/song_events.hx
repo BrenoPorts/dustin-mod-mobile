@@ -58,7 +58,7 @@ function postCreate() {
 
     
     blackOverlayHUD = new FlxSprite();
-    blackOverlayHUD.makeGraphic(1280, 720, FlxColor.BLACK);
+    blackOverlayHUD.makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
     blackOverlayHUD.scrollFactor.set(0, 0);
     blackOverlayHUD.alpha = 1;
     blackOverlayHUD.cameras = [camHUD];

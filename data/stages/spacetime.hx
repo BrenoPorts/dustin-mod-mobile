@@ -70,6 +70,11 @@ function postCreate() {
     gasterBlaster.camera = vignetteCam;
     hate_vignette.camera = vignetteCam;
     hate_vignette.alpha = 0;
+    if (isMobile) for (overlay in [hate_vignette, cinematic_bars_vin]) {
+        var fit = Math.max(camHUD.width / overlay.frameWidth, camHUD.height / overlay.frameHeight) * 1.02;
+        overlay.scale.set(fit, fit);
+        overlay.setPosition((camHUD.width - overlay.frameWidth) / 2, (camHUD.height - overlay.frameHeight) / 2);
+    }
     gasterBlaster.visible = false;
 
 
