@@ -52,6 +52,9 @@ public var strumDraw:FlxSprite->Void = (spr) -> {
 function mobileFixedStrums():Bool
     return isMobile && PlayState.instance != null && PlayState.instance.mobileArrows;
 
+function mobileHudY():Float
+    return camHUD.downscroll ? camHUD.height * 0.8 - 12 : 50;
+
 function mobileDirectionChange():Bool {
     if (!mobileFixedStrums()) return false;
     pluOUT();
@@ -63,7 +66,6 @@ function mobileDirectionChange():Bool {
 }
 
 function postCreate() {
-    if (mobileFixedStrums()) hudY = 50;
     for(strumline in directionStrums) {
         for(s in strumline.members)
             s.onDraw = strumDraw;
@@ -101,7 +103,10 @@ function update(elapsed:Float) {
 
     if(!ignoreHUDScroll) {
         hudX = lerp(hudX, desiredHudX, FlxEase.sineInOut(.2));
-        moveHUD(hudX, (mobileFixedStrums() ? 50 : hudY) + hudOffY);
+        if (mobileFixedStrums())
+            moveHUD((FlxG.width - dustinHealthBG.width) / 2, mobileHudY());
+        else
+            moveHUD(hudX, hudY + hudOffY);
     }
     
     if (directionalPluey != -1 && changeNoteColors) {

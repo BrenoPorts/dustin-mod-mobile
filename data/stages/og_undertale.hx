@@ -225,8 +225,9 @@ function layoutMobileHud() {
     if (!isMobileArrows() || textBG == null) return;
     mobileHudTextX = textBG.x;
     var boxHeight:Float = textBG.extra["bHeight"] != null ? textBG.extra["bHeight"] : textBG.height;
-    var targetY:Float = textBG.y + boxHeight + 16;
-    var moveY:Float = targetY - Math.min(hpTxt.y, dustinHealthBar.y);
+    var centerY:Float = textBG.y + boxHeight + 34;
+    if (camHUD.downscroll) centerY = camHUD.height - centerY;
+    var moveY:Float = centerY - (hpTxt.y + hpTxt.height / 2);
     var moveX:Float = textBG.x + 70 - hpTxt.x;
     for (thing in [dustinHealthBar, hpTxt, lifeTxt]) {
         thing.y += moveY;
