@@ -101,7 +101,7 @@ vec2 rotate(in vec2 point, in float deg)
 {
  	float s = sin(deg);
     float c = cos(deg);
-    return mat2x2(s, c, -c, s) * point;
+    return mat2(s, c, -c, s) * point;
 }
 
 //Cell center from point on the grid
@@ -110,7 +110,7 @@ vec2 voronoiPointFromRoot(in vec2 root, in float deg)
   	vec2 point = hash2_2(root) - 0.5;
     float s = sin(deg);
     float c = cos(deg);
-    point = mat2x2(s, c, -c, s) * point * 0.66;
+    point = mat2(s, c, -c, s) * point * 0.66;
     point += root + 0.5;
     return point;
 }
