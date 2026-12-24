@@ -36,8 +36,6 @@ var strumAnimPrefix = ["left", "down", "up", "right"];
 function isMobileArrows():Bool
     return isMobile && PlayState.instance.mobileArrows;
 
-function mobileScaleOf(strumLine):Float
-    return isMobileArrows() && !strumLine.cpu ? strumLine.strumScale : 1;
 function onEvent(eventEvent) {
     if (eventEvent.event.name == "Change Strum Skin") {
         var skin:String = eventEvent.event.params[0];
@@ -90,7 +88,7 @@ function onEvent(eventEvent) {
                     note.antialiasing = Options.antialiasing;
                 }
 
-                var noteScale:Float = (isPixel ? daPixelZoom : finalNotesScale) * mobileScaleOf(strumLine);
+                var noteScale:Float = isPixel ? daPixelZoom : finalNotesScale;
                 note.scale.set(noteScale, noteScale);
 
                 note.animation.play(oldAnimName, true);
@@ -130,7 +128,7 @@ function onEvent(eventEvent) {
                     strum.antialiasing = Options.antialiasing;
                 }
 
-                var strumScale:Float = (isPixel ? daPixelZoom : finalNotesScale) * mobileScaleOf(strumLine);
+                var strumScale:Float = isPixel ? daPixelZoom : finalNotesScale;
                 strum.scale.set(strumScale, strumScale);
                 strum.updateHitbox();
 
