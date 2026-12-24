@@ -58,6 +58,17 @@ function create() {
     }
     
     setup_sfx();
+
+    for (image in ["spr_plusbomb", "spr_plusbomb_coreblast", "spr_plusbomb_horblast", "spr_gasterblaster", "spr_yellowbullet_pl"])
+        PlayState.instance.graphicCache.cache(Paths.image("game/undertale/" + image));
+}
+
+public var undertalePad:Dynamic = null;
+
+function postCreate() {
+    if (!isMobile || !FlxG.save.data.mechanics) return;
+    undertalePad = PlayState.instance.addUndertalePad();
+    undertalePad.enabledZ = false;
 }
 
 public var idealBoxWidth:Int = 50;
@@ -68,6 +79,7 @@ var idealBoxSpeed:Float = 1;
 public function box_open_animation() {
     player.ghostTapping = true;
     undertaleUpdateActive = true;
+    if (undertalePad != null) undertalePad.show();
     FlxTween.num(0, 1, 1, null, (val:Float) -> {
         soulSprite.alpha = Math.floor(val*10)/10;
     });
@@ -84,6 +96,7 @@ public function box_open_animation() {
 }
 
 public function box_close_animation() {
+    if (undertalePad != null) undertalePad.hide();
     FlxTween.num(1, 0, .2, null, (val:Float) -> {
         soulSprite.alpha = Math.floor(val*10)/10;
         soulSprite.immovable = true;
@@ -187,6 +200,7 @@ public function switch_soul_mode(mode:Int) {
     soulSprite.colorTransform.color = mode;
 
     soulMode = mode;
+    if (undertalePad != null) undertalePad.enabledZ = mode == SOUL_YELLOW;
 }
 #end
 
@@ -238,10 +252,10 @@ var undertaleFrameCounter:Float = 0;
 var justPressedZ:Bool = false; // store outside of 30 fps update for obv reasons
 
 function update(elapsed:Float) {
-    camUndertale.visible = undertaleUpdateActive;
+    camUndertale.visible = camBones.visible = undertaleUpdateActive;
     if (!undertaleUpdateActive) return;
 
-    if (!justPressedZ && FlxG.keys.justPressed.Z) justPressedZ = true;
+    if (!justPressedZ && (FlxG.keys.justPressed.Z || (undertalePad != null && undertalePad.justPressedZ))) justPressedZ = true;
 
     undertaleFrameCounter += elapsed;
     if (undertaleFrameCounter > undertaleFrameTime) {
@@ -284,6 +298,10 @@ function undertale_update(elapsed:Float) {
     if (FlxG.keys.pressed.RIGHT) soulHitbox.x += sframeSpeed;
     if (FlxG.keys.pressed.UP) soulHitbox.y -= sframeSpeed;
     if (FlxG.keys.pressed.DOWN) soulHitbox.y += sframeSpeed;
+    if (undertalePad != null) {
+        soulHitbox.x += undertalePad.axisX * sframeSpeed;
+        soulHitbox.y += undertalePad.axisY * sframeSpeed;
+    }
 
     update_battlebox();
 

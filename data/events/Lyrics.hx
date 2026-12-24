@@ -82,7 +82,7 @@ function addText(setText)
         }
         
     }
-    var text = textCrispy(new FlxText(0, 500));
+    var text = textCrispy(new FlxText(0, isMobile ? Math.max(500, 500 * FlxG.height / 720) : 500));
     text.setFormat(getFont(), lyricsConfig.size, lyricsConfig.color, FlxTextAlign.CENTER, FlxTextBorderStyle.OUTLINE, lyricsConfig.borderColor);
     text.borderSize = lyricsConfig.borderSize;
     text.text = setText;

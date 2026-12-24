@@ -174,7 +174,7 @@ function undertale_update(elapsed:Float) {
 function update(elapsed:Float) {
     if (!arrowKeyIndicator.visible) return;
 
-    if (FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.RIGHT || FlxG.keys.justPressed.UP || FlxG.keys.justPressed.DOWN) arrowKeyIndicator.visible = false;
+    if (FlxG.keys.justPressed.LEFT || FlxG.keys.justPressed.RIGHT || FlxG.keys.justPressed.UP || FlxG.keys.justPressed.DOWN || (undertalePad != null && (undertalePad.axisX != 0 || undertalePad.axisY != 0))) arrowKeyIndicator.visible = false;
 
     arrowKeyIndicator.x = soulHitbox.x - 15;
     arrowKeyIndicator.y = soulHitbox.y - 8;
