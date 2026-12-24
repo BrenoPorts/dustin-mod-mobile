@@ -245,7 +245,7 @@ function shiftStrums():Void {
     var tweensLeft = 0;
 
 
-    for (strumLine in strumLines) {
+    if (!PlayState.instance.mobileArrows) for (strumLine in strumLines) {
         for (sprite in strumLine.members) {
             if (sprite != null) {
                 tweensLeft++;

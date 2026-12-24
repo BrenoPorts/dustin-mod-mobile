@@ -26,6 +26,8 @@ function postCreate() {
     stage.getSprite("avignette").camera = camHUD;
     stage.getSprite("avignette").alpha = 0.5;
 
+    if (isMobile) fitOverlays();
+
     boyfriendOGx = boyfriend.x;
 
     for (strum in strumLines.members[2].members)
@@ -59,6 +61,15 @@ function postCreate() {
 
 }
 
+function fitOverlays() {
+    for (name in ["marco", "vignette", "red", "avignette"]) {
+        var overlay = stage.getSprite(name);
+        var fit = Math.max(camHUD.width / 1920, camHUD.height / 1080) * 1.02;
+        overlay.scale.set(fit, fit);
+        overlay.setPosition((camHUD.width - overlay.frameWidth) / 2, (camHUD.height - overlay.frameHeight) / 2);
+    }
+}
+
 function flipBF() {
     if (isTweeningStrums) return;
 
@@ -86,6 +97,7 @@ function flipBF() {
 }
 
 function shiftStrums():Void {
+    if (PlayState.instance.mobileArrows) return;
     if (isTweeningStrums) return;
 
     isTweeningStrums = true;
