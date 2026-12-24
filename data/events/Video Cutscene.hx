@@ -31,47 +31,57 @@ function preloadVideos() {
 		}
 
 		if (event.time <= 0) camShouldHideInStart = true;
-
-		video = new FlxVideoSprite();
-		video.bitmap.onFormatSetup.add(() -> {
-			if (video.bitmap == null || video.pixels == null) return;
-
-			final scale = Math.min(FlxG.width / video.pixels.width, FlxG.height / video.pixels.height);
-			video.scale.set(scale, scale);
-			video.updateHitbox();
-		});
-
-		// HXVLC <2.0.0 have janky auto pause handler & weird volume scaling (in CNE v1.0.1 and below)
-		try {
-			video.autoPause = false;
-			video.autoVolumeHandle = false;
-			needVideoFix = true;
-		} catch (e:Any) {}
-
-		video.antialiasing = Options.antialiasing;
-		video.camera = videoCam;
-		video.ID = 1;
-
-		video.load(Assets.getPath(Paths.video(event.params[0], event.params[1])));
-		video.play();
-		video.pause();
-		video.bitmap.time = 0;
-
-		preloadedVideos.set(event.params[0], video);
-
-		video.bitmap.onEndReached.add(() -> {
-			curVideo = null;
-			remove(video);
-
-			if (--video.ID <= 0) {
-				video.bitmap?.dispose();
-				video.destroy();
-			}
-
-			var temp = getCamVisible();
-			if (temp != null) camGame.visible = temp;
-		});
+		createVideo(event.params[0], event.params[1]);
 	}
+}
+
+var finishedEarly:Map<String, Bool> = [];
+
+function createVideo(name:String, ext:String) {
+	var video:FlxVideoSprite = new FlxVideoSprite();
+	video.bitmap.onFormatSetup.add(() -> {
+		if (video.bitmap == null || video.pixels == null) return;
+
+		final scale = Math.min(FlxG.width / video.pixels.width, FlxG.height / video.pixels.height);
+		video.scale.set(scale, scale);
+		video.updateHitbox();
+	});
+
+	// HXVLC <2.0.0 have janky auto pause handler & weird volume scaling (in CNE v1.0.1 and below)
+	try {
+		video.autoPause = false;
+		video.autoVolumeHandle = false;
+		needVideoFix = true;
+	} catch (e:Any) {}
+
+	video.antialiasing = Options.antialiasing;
+	video.camera = videoCam;
+	video.ID = 1;
+
+	video.load(Assets.getPath(Paths.video(name, ext)));
+	video.play();
+	video.pause();
+	video.bitmap.time = 0;
+
+	preloadedVideos.set(name, video);
+	finishedEarly.set(name, false);
+
+	video.bitmap.onEndReached.add(() -> {
+		if (curVideo != video) {
+			finishedEarly.set(name, true);
+			return;
+		}
+		curVideo = null;
+		remove(video);
+
+		if (--video.ID <= 0) {
+			video.bitmap?.dispose();
+			video.destroy();
+		}
+
+		var temp = getCamVisible();
+		if (temp != null) camGame.visible = temp;
+	});
 }
 
 function create() {
@@ -99,16 +109,26 @@ function onEvent(e) {
 
 	if (curVideo != null) {
 		curVideo.stop();
-		curVideo.onEndReached.dispatch();
+		curVideo.bitmap?.onEndReached.dispatch();
 	}
 
-	curVideo = preloadedVideos.get(event.params[0]);
+	var name:String = event.params[0];
+	var preloaded = preloadedVideos.get(name);
+	if (preloaded == null || preloaded.bitmap == null) createVideo(name, event.params[1]);
+
+	curVideo = preloadedVideos.get(name);
 	if (curVideo == null || curVideo.bitmap == null) return;
 
 	insert(members.length, curVideo);
 
-	if (curVideo.bitmap.time != 0) curVideo.bitmap.time = 0;
-	curVideo.resume();
+	if (finishedEarly.get(name)) {
+		finishedEarly.set(name, false);
+		curVideo.stop();
+		curVideo.play();
+	} else {
+		if (curVideo.bitmap.time != 0) curVideo.bitmap.time = 0;
+		curVideo.resume();
+	}
 
 	if (camWasVisible == null) camWasVisible = camGame.visible;
 	camGame.visible = false;
