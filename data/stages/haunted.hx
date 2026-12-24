@@ -22,8 +22,11 @@ var blackBG:FlxSprite;
 var blackBG2:FlxSprite;
 var blackBG3:FlxSprite;
 
+function mobileStrums():Bool
+    return isMobile && PlayState.instance.mobileArrows;
+
 function postCreate() {
-    if(camHUD.downscroll) {
+    if(camHUD.downscroll && !mobileStrums()) {
         forceScroll = importScript("data/scripts/mechanics/strumDirectionChange");
         negMultY = desiredMultY = -1;
         forcedScrollOffset = 325;
@@ -122,21 +125,18 @@ function postCreate() {
     
     remove(strumLines);
     insert(members.indexOf(boyfriend) + 2, strumLines);
-    strumOverlay?.cameras = [camGame];
-    
-    for (strum in cpuStrums.members) {
-        if (strum != null)
-            strum.camera = camGame;
-        strum.scrollFactor.set(1, 1);
+    if (!mobileStrums()) {
+        strumOverlay?.cameras = [camGame];
+
+        for (strumLine in [cpuStrums, playerStrums])
+            for (strum in strumLine.members) {
+                if (strum == null) continue;
+                strum.camera = camGame;
+                strum.scrollFactor.set(1, 1);
+            }
     }
     
-    for (strum in playerStrums.members) {
-        if (strum != null)
-            strum.camera = camGame;
-        strum.scrollFactor.set(1, 1);
-    }
-    
-    for (strumLine in strumLines)
+    if (!mobileStrums()) for (strumLine in strumLines)
         for (note in strumLine.notes) {
             remove(note);
             add(note);
@@ -181,7 +181,7 @@ function postCreate() {
         dustinHealthBG.alpha = 0;
         dustinHealthBar.alpha = 0;
         
-        if (camHUD.downscroll) {
+        if (camHUD.downscroll && !mobileStrums()) {
             scoreTxt.y -= 650;
             accuracyTxt.y -= 650;
             missesTxt.y -= 650;
@@ -247,7 +247,7 @@ function postCreate() {
         haunted_sans_bg_right.visible = false;
         haunted_sans_bg_middle.visible = false;
 
-        ratingsGroup.cameras = [FlxG.camera];
+        if (!mobileStrums()) ratingsGroup.cameras = [FlxG.camera];
         remove(ratingsGroup, true);
         add(ratingsGroup);
 }
@@ -266,12 +266,12 @@ function stepHit(step:Int) {
             FlxTween.tween(boyfriend, {x: ogboyfriend}, 3, {ease: FlxEase.quintOut});
 
         case 56:
-            for (strum in cpuStrums.members) {
+            if (!mobileStrums()) for (strum in cpuStrums.members) {
                     strum.x += 225;
                     strum.y += 30;
             }
 
-            for (strum in playerStrums.members) {
+            if (!mobileStrums()) for (strum in playerStrums.members) {
                     strum.x += 435;
                     strum.y += 30;
             }
@@ -333,16 +333,18 @@ function stepHit(step:Int) {
                     strum.alpha = 0;
 
              for (strum in playerStrums.members) {
-                strum.cameras = [camHUD];
-                strum.x -= 435;
-                strum.y -= 30; 
+                if (!mobileStrums()) {
+                    strum.cameras = [camHUD];
+                    strum.x -= 435;
+                    strum.y -= 30;
+                }
                 strum.alpha = 0.8;  
             }
 
             ratingsGroup.cameras = [camHUD];
             strumOverlay?.cameras = [camHUD];
 
-            if(camHUD.downscroll) {
+            if(camHUD.downscroll && !mobileStrums()) {
                 for (i in 0...4) {
                     strumOffset.set(0, 0);
                     strumOffset.copyTo(strumOffsetLerp);
